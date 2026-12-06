@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Shack</title>
+<meta name="description" content="A home for the people shaping the future of AI.">
+<meta property="og:title" content="The Shack">
+<meta property="og:description" content="A home for the people shaping the future of AI.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400&display=swap">
+<style>
+/* Layout: one deliberate dusk look taken from the painting. Painting leads, text sits left-aligned below it. */
+:root{
+  --dusk:#f9f8f5; --stone:#1d1c1a; --stone-dim:#6f6b64; --lamp:#6f6b64; --rule:#d8d4cc; --btn:#1d1c1a; --btn-fg:#f9f8f5; --il:#0038b8;
+  --display:"Newsreader",Georgia,"Times New Roman",serif;
+  --body:var(--display);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --dusk:#151513; --stone:#ecebe7; --stone-dim:#a19d95; --lamp:#a19d95; --rule:#3a3935; --btn:#ecebe7; --btn-fg:#151513; --il:#7d9cf0; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --dusk:#151513; --stone:#ecebe7; --stone-dim:#a19d95; --lamp:#a19d95; --rule:#3a3935; --btn:#ecebe7; --btn-fg:#151513; --il:#7d9cf0; color-scheme:dark}
+*{box-sizing:border-box}
+img{max-width:100%}
+[hidden]{display:none!important}
+body{background:var(--dusk);color:var(--stone);font:400 1.25rem/1.5 var(--body);margin:0}
+.wrap{max-width:34rem;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));padding-block:28px 56px;display:flex;flex-direction:column;gap:20px}
+p{margin:0}
+.hero{display:block;width:100%;height:auto;border-radius:18px;max-width:100%}
+.hero.wide{aspect-ratio:9/5;object-fit:cover}
+h1,h2{font-family:var(--display);font-weight:400;margin:8px 0 0;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(2.8rem,11vw,3.8rem);letter-spacing:-.01em}
+h2{font-size:2.2rem}
+.lede{text-wrap:balance}
+.lede + p{margin-top:-14px}
+.il{padding-bottom:9px;background-image:linear-gradient(var(--il),var(--il)),linear-gradient(var(--il),var(--il));background-repeat:no-repeat;background-size:100% 2px,100% 2px;background-position:0 calc(100% - 5px),0 100%}
+.dim{color:var(--stone-dim)}
+.invite{color:var(--stone-dim)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;padding-top:18px;border-top:1px solid var(--rule);color:var(--stone-dim)}
+.meta a{color:var(--stone)}
+.credits{display:flex;flex-direction:column;gap:2px;font-size:.95rem;color:var(--stone-dim);padding-top:18px;border-top:1px solid var(--rule)}
+.credits a{color:var(--stone);text-decoration:none}
+.credits a:hover{text-decoration:underline;text-decoration-color:var(--rule)}
+.nav{display:flex;gap:24px;margin-top:4px}
+.nav a{text-decoration:none}
+.nav a:hover{text-decoration:underline}
+a{color:var(--stone);text-decoration-color:var(--rule);text-underline-offset:4px;text-decoration-thickness:1px}
+a:hover{text-decoration-color:currentColor}
+a:focus-visible{outline:2px solid var(--lamp);outline-offset:3px;border-radius:2px}
+sup{font-size:.6em}
+.cta{align-self:flex-start;display:inline-flex;gap:8px;align-items:center;background:var(--btn);color:var(--btn-fg);text-decoration:none;padding:10px 22px;border-radius:999px}
+.cta:hover{opacity:.88}
+.steps{display:flex;flex-direction:column}
+.steps div{padding:16px 0;border-bottom:1px solid var(--rule);display:flex;flex-direction:column;gap:4px}
+.steps .label{color:var(--stone-dim)}
+</style>
+</head>
+<body>
+
+<div class="wrap" id="home">
+  <img class="hero" src="painting.jpg" alt="Painting of The Shack at dusk: a lit stone house with open blue shutters and a stone courtyard" width="900" height="1200">
+  <h1>The Shack</h1>
+  <p class="lede">A home for the people shaping the future of <span class="il">AI</span>.</p>
+  <p>Room to think. A table to gather around. GPUs to bring ideas to life.</p>
+  <div class="credits">
+    <span>By invitation.</span>
+    <span>Stewarded by <a href="https://apex.org.il" target="_blank" rel="noopener">APEX</a> &amp; <a href="https://velocityx.vc" target="_blank" rel="noopener" aria-label="VelocityX">Velocity<sup>x</sup></a></span>
+  </div>
+  <nav class="nav"><a href="#directions">Directions →</a></nav>
+</div>
+
+<div class="wrap" id="directions" hidden>
+  <img class="hero wide" src="painting-wide.jpg" alt="The lit stone house with blue shutters" width="900" height="500">
+  <h2>Getting here</h2>
+  <p>HaTachana compound, 9 Ashkelon St, Jaffa</p>
+  <a class="cta" href="https://www.google.com/maps/search/?api=1&query=HaTachana+Compound+9+Ashkelon+St+Tel+Aviv-Yafo" target="_blank" rel="noopener">Open in Google Maps ↗</a>
+  <div class="steps">
+    <div><span class="label">By car</span><p>Park at the Menashiya lot on HaMered St, a 3-minute walk. <a href="https://www.google.com/maps/search/?api=1&query=Menashiya+parking+HaMered+St+Tel+Aviv" target="_blank" rel="noopener">Map</a></p></div>
+    <div><span class="label">By light rail</span><p>Red line to Elifelet, a 2-minute walk. <a href="https://www.google.com/maps/search/?api=1&query=Elifelet+light+rail+station+Tel+Aviv" target="_blank" rel="noopener">Map</a></p></div>
+    <div><span class="label">Finding us</span><p>Inside HaTachana, look for the stone house with the blue shutters, next to the SOHO store and Nahat Coffee.</p></div>
+  </div>
+  <div class="meta">
+    <span>Info: <a href="mailto:Aviv@apex.org.il">Aviv@apex.org.il</a></span>
+    <span><a href="#">← The Shack</a></span>
+  </div>
+</div>
+
+<script>
+const VIEWS = ['home','directions'];
+function route(){
+  const h = location.hash.slice(1);
+  const cur = VIEWS.includes(h) ? h : 'home';
+  VIEWS.forEach(v => document.getElementById(v).hidden = v!==cur);
+  window.scrollTo(0,0);
+}
+addEventListener('hashchange', route);
+route();
+</script>
+
+</body>
+</html>
