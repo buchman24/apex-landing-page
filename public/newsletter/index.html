@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Notes from APEX</title>
+<meta name="description" content="Notes from APEX. Occasional letters from the frontier of AI.">
+<meta property="og:title" content="Notes from APEX">
+<meta property="og:description" content="Occasional letters from the frontier of AI.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz@6..72&display=swap">
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #F9F8F5;
+    --ink: #1D1C1A;
+    --muted: #6F6B64;
+    --rule: #D8D4CC;
+    --blue: #0038B8;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: Newsreader, Georgia, "Times New Roman", serif;
+    font-size: 20px;
+    line-height: 30px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 544px;
+    margin: 0 auto;
+    padding: 28px 20px 56px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .kicker {
+    margin: 40px 0 0;
+    font-size: 15.2px;
+    color: var(--muted);
+  }
+  h1 {
+    margin: 0;
+    font-weight: 400;
+    font-size: clamp(2.6rem, 10vw, 3.8rem);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+  }
+  p { margin: 0; }
+  .lede { margin-top: 4px; }
+  .il {
+    padding-bottom: 9px;
+    background-image: linear-gradient(var(--blue), var(--blue)), linear-gradient(var(--blue), var(--blue));
+    background-size: 100% 2px, 100% 2px;
+    background-position: 0 calc(100% - 5px), 0 100%;
+    background-repeat: no-repeat;
+  }
+  .credits {
+    margin-top: 4px;
+    padding-top: 18px;
+    border-top: 1px solid var(--rule);
+    font-size: 15.2px;
+    line-height: 1.5;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  a { color: var(--ink); text-underline-offset: 4px; text-decoration-color: var(--rule); }
+  a:hover { text-decoration-color: var(--ink); }
+  .credits a { text-decoration: none; }
+  .credits a:hover { text-decoration: underline; }
+
+  h2 {
+    margin: 36px 0 0;
+    font-weight: 400;
+    font-size: 35.2px;
+    line-height: 1.15;
+  }
+
+  form { margin: 0; }
+  .steps { display: flex; flex-direction: column; border-top: 1px solid var(--rule); margin-top: 6px; }
+  .row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .label { color: var(--muted); }
+  .label .opt { font-size: 15.2px; }
+  .pair { display: flex; gap: 24px; }
+  .pair .row { flex: 1; min-width: 0; }
+  input[type=text], input[type=email], select {
+    width: 100%;
+    margin: 0;
+    padding: 2px 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  select {
+    cursor: pointer;
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 10px) 55%, calc(100% - 5px) 55%;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+    padding-right: 24px;
+  }
+  select:invalid, select option[value=""] { color: var(--muted); }
+  input::placeholder { color: #A8A39A; }
+  .row:focus-within { border-bottom-color: var(--ink); }
+
+  .actions {
+    margin-top: 24px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  .cta {
+    display: inline-block;
+    padding: 10px 22px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--paper);
+    font: inherit;
+    cursor: pointer;
+    transition: opacity .15s ease;
+  }
+  .cta:hover { opacity: .85; }
+  .cta[disabled] { opacity: .5; cursor: default; }
+  .fine { font-size: 15.2px; line-height: 1.5; color: var(--muted); }
+
+  .status {
+    margin-top: 18px;
+    font-size: 17.6px;
+    line-height: 1.5;
+    min-height: 1px;
+  }
+  .status.ok { color: var(--ink); }
+  .status.err { color: #8A2A1B; }
+
+  .hp { position: absolute; left: -5000px; }
+
+  .meta {
+    margin-top: 40px;
+    padding-top: 18px;
+    border-top: 1px solid var(--rule);
+    color: var(--muted);
+    font-size: 15.2px;
+    line-height: 1.5;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  @media (max-width: 480px) {
+    .pair { flex-direction: column; gap: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="kicker">APEX Newsletter</p>
+  <h1>Notes from APEX</h1>
+
+  <p class="lede">Occasional letters from the frontier of <span class="il">AI</span>.</p>
+  <p>Research, people worth knowing, and what is next at APEX. We write when it matters.</p>
+
+  <div class="credits">
+    <span>For APEX alumni, partners, donors, champions and community.</span>
+    <span>By <a href="https://apex.org.il" target="_blank" rel="noopener">APEX</a></span>
+  </div>
+
+  <h2>Subscribe</h2>
+
+  <!--
+    Mailchimp embedded-form POST. Audience "Apex" (list id cc6d95dc7d), account u=27bb05458f18b3acc438ac243, data center us12.
+    Same audience that received "Notes from APEX 0.1" on 2.12.2026.
+    With JS: submits via Mailchimp's JSONP endpoint (post-json) and shows the result inline.
+    Without JS: posts to Mailchimp and opens its hosted confirmation page in a new tab.
+  -->
+  <form id="mc-form"
+        action="https://apex.us12.list-manage.com/subscribe/post?u=27bb05458f18b3acc438ac243&amp;id=cc6d95dc7d"
+        method="post" target="_blank" novalidate>
+
+    <div class="steps">
+      <div class="pair">
+        <label class="row">
+          <span class="label">First name</span>
+          <input type="text" name="FNAME" id="FNAME" autocomplete="given-name">
+        </label>
+        <label class="row">
+          <span class="label">Last name</span>
+          <input type="text" name="LNAME" id="LNAME" autocomplete="family-name">
+        </label>
+      </div>
+
+      <label class="row">
+        <span class="label">Email <span class="opt">(required)</span></span>
+        <input type="email" name="EMAIL" id="EMAIL" autocomplete="email" inputmode="email" required>
+      </label>
+
+      <label class="row">
+        <span class="label">Company <span class="opt">(optional)</span></span>
+        <input type="text" name="MERGE6" id="MERGE6" autocomplete="organization">
+      </label>
+
+      <label class="row">
+        <span class="label">What best describes you? <span class="opt">(optional)</span></span>
+        <select name="MERGE7" id="MERGE7">
+          <option value="">Select one</option>
+          <option value="Founder">Founder</option>
+          <option value="Researcher">Researcher</option>
+          <option value="Engineer">Engineer</option>
+          <option value="Investor">Investor</option>
+          <option value="APEX alum">APEX alum</option>
+          <option value="Other">Other</option>
+        </select>
+      </label>
+    </div>
+
+    <!-- Mailchimp honeypot: bots fill it, people never see it. Do not remove. -->
+    <div class="hp" aria-hidden="true">
+      <input type="text" name="b_27bb05458f18b3acc438ac243_cc6d95dc7d" tabindex="-1" value="">
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="cta" id="mc-submit">Subscribe &rarr;</button>
+      <span class="fine">One email when it matters. Unsubscribe anytime.</span>
+    </div>
+
+    <p class="status" id="mc-status" role="status" aria-live="polite"></p>
+  </form>
+
+  <div class="meta">
+    <span>Questions: <a href="mailto:team@apex.org.il">team@apex.org.il</a></span>
+    <a href="https://apex.org.il" target="_blank" rel="noopener">apex.org.il &rarr;</a>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  var form = document.getElementById('mc-form');
+  var btn = document.getElementById('mc-submit');
+  var status = document.getElementById('mc-status');
+
+  function say(text, ok) {
+    status.textContent = text;
+    status.className = 'status ' + (ok ? 'ok' : 'err');
+  }
+
+  // Mailchimp messages can contain HTML. Parse inertly and keep only the text.
+  function clean(msg) {
+    var doc = new DOMParser().parseFromString(String(msg || ''), 'text/html');
+    return (doc.body.textContent || '').replace(/^\s*\d+\s*-\s*/, '').trim();
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = form.EMAIL.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say('Please enter a valid email address.', false); return; }
+
+    var cb = 'mcCb' + Date.now();
+    var params = new URLSearchParams(new FormData(form));
+    params.set('EMAIL', email);
+    params.set('c', cb);
+    var url = form.action.replace('/subscribe/post?', '/subscribe/post-json?') + '&' + params.toString();
+
+    btn.disabled = true;
+    say('Sending...', true);
+
+    var script = document.createElement('script');
+    var timer = setTimeout(function () {
+      cleanup();
+      btn.disabled = false;
+      say('Something went wrong. Please try again in a moment.', false);
+    }, 12000);
+
+    function cleanup() {
+      clearTimeout(timer);
+      try { delete window[cb]; } catch (x) { window[cb] = undefined; }
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+
+    window[cb] = function (data) {
+      cleanup();
+      btn.disabled = false;
+      if (data && data.result === 'success') {
+        form.reset();
+        var m = clean(data.msg);
+        say(/confirm/i.test(m)
+          ? 'Almost there. Check your inbox and confirm your email.'
+          : "You're in. Notes from APEX will reach you when we next write.", true);
+      } else {
+        var err = clean(data && data.msg);
+        if (/already subscribed/i.test(err)) {
+          say("You're already on the list. Thank you.", true);
+        } else {
+          say(err || 'Something went wrong. Please try again.', false);
+        }
+      }
+    };
+
+    script.onerror = function () {
+      cleanup();
+      btn.disabled = false;
+      say('Could not reach the server. Please try again.', false);
+    };
+    script.src = url;
+    document.body.appendChild(script);
+  });
+})();
+</script>
+</body>
+</html>
