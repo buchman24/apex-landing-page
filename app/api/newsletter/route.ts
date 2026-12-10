@@ -9,7 +9,7 @@ import { NextResponse } from "next/server";
 // apex.org.il.
 //
 // Audience "Apex": account u=27bb05458f18b3acc438ac243, list id cc6d95dc7d, dc us12.
-const MC_URL = "https://us12.list-manage.com/subscribe/post-json";
+const MC_URL = "https://apex.us12.list-manage.com/subscribe/post-json";
 const MC_U = "27bb05458f18b3acc438ac243";
 const MC_ID = "cc6d95dc7d";
 const FIELDS = ["FNAME", "LNAME", "MERGE6", "MERGE7"] as const;
@@ -55,6 +55,9 @@ export async function POST(request: Request) {
       cache: "no-store",
     });
     const text = await res.text();
+    if (process.env.NEWSLETTER_DEBUG !== "off" && !text.includes("(")) {
+      return NextResponse.json({ ok: false, debug: `${res.status} ${text.slice(0, 300)}` }, { status: 502 });
+    }
     // Response is JSONP: cb({"result":"success","msg":"..."})
     const json = text.slice(text.indexOf("(") + 1, text.lastIndexOf(")"));
     const data = JSON.parse(json) as { result?: string; msg?: string };
@@ -69,6 +72,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, msg: msg || "Something went wrong." }, { status: 422 });
   } catch (e) {
     console.error("Newsletter signup failed", e);
+    if (process.env.NEWSLETTER_DEBUG !== "off") {
+      return NextResponse.json({ ok: false, debug: String(e) }, { status: 502 });
+    }
     return NextResponse.json(
       { ok: false, msg: "Something went wrong. Please try again in a moment." },
       { status: 502 }
