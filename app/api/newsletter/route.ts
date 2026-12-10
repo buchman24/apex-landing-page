@@ -81,3 +81,32 @@ export async function POST(request: Request) {
     );
   }
 }
+
+// TEMP probe - remove before merge
+export async function GET() {
+  const q = `u=${MC_U}&id=${MC_ID}`;
+  const urls = [
+    `https://us12.list-manage.com/subscribe?${q}`,
+    `https://apex.us12.list-manage.com/subscribe?${q}`,
+    `https://us12.list-manage.com/subscribe/post-json?${q}&EMAIL=test%40example.com&c=cb`,
+    `https://apex.us12.list-manage.com/subscribe/post-json?${q}&EMAIL=test%40example.com&c=cb`,
+  ];
+  const out = [];
+  for (const u of urls) {
+    try {
+      const r = await fetch(u, { redirect: "manual", cache: "no-store" });
+      const t = await r.text();
+      out.push({
+        u: u.split("?")[0],
+        s: r.status,
+        loc: (r.headers.get("location") || "").split("?")[0],
+        title: (t.match(/<title>([^<]*)/i) || [])[1] || null,
+        start: t.slice(0, 120).replace(/[?&][^\s"']*/g, ""),
+        actions: Array.from(t.matchAll(/action="([^"?]*)/g)).map((m) => m[1]).slice(0, 3),
+      });
+    } catch (e) {
+      out.push({ u, err: String(e) });
+    }
+  }
+  return NextResponse.json(out);
+}
