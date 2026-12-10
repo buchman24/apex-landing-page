@@ -55,7 +55,7 @@ export async function POST(request: Request) {
       cache: "no-store",
     });
     const text = await res.text();
-    if (process.env.NEWSLETTER_DEBUG !== "off" && !text.includes("(")) {
+    if (process.env.NEWSLETTER_DEBUG !== "off" && !/^\s*cb\(/.test(text)) {
       return NextResponse.json({ ok: false, debug: `${res.status} ${text.slice(0, 300)}` }, { status: 502 });
     }
     // Response is JSONP: cb({"result":"success","msg":"..."})
