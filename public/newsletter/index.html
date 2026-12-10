@@ -190,8 +190,9 @@
   <!--
     Mailchimp embedded-form POST. Audience "Apex" (list id cc6d95dc7d), account u=27bb05458f18b3acc438ac243, data center us12.
     Same audience that received "Notes from APEX 0.1" on 2.12.2026.
-    With JS: submits via /api/newsletter (server-side call to Mailchimp) and shows the result inline.
-    If that route fails, falls back to Mailchimp's JSONP endpoint (post-json) from the browser.
+    With JS: submits via /api/newsletter (Mailchimp Marketing API, needs MAILCHIMP_API_KEY) and shows the result inline.
+    If that route is unavailable, the next click posts this form to Mailchimp's hosted page in a new tab.
+    (Mailchimp's old JSONP endpoint /subscribe/post-json returns 404 since Dec 2026, so it is no longer used.)
     Without JS: posts to Mailchimp and opens its hosted confirmation page in a new tab.
   -->
   <form id="mc-form"
@@ -265,12 +266,6 @@
     status.className = 'status ' + (ok ? 'ok' : 'err');
   }
 
-  // Mailchimp messages can contain HTML. Parse inertly and keep only the text.
-  function clean(msg) {
-    var doc = new DOMParser().parseFromString(String(msg || ''), 'text/html');
-    return (doc.body.textContent || '').replace(/^\s*\d+\s*-\s*/, '').trim();
-  }
-
   function done(ok, confirm, already, msg) {
     btn.disabled = false;
     if (ok) {
@@ -284,7 +279,10 @@
     }
   }
 
+  var native = false;
+
   form.addEventListener('submit', function (e) {
+    if (native) { say('Finish in the Mailchimp tab that just opened.', true); return; }
     e.preventDefault();
     var email = form.EMAIL.value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say('Please enter a valid email address.', false); return; }
@@ -292,7 +290,7 @@
     btn.disabled = true;
     say('Sending...', true);
 
-    // Main path: our own server route (not blocked by ad blockers).
+    // Main path: our own server route (Mailchimp Marketing API).
     var payload = {
       EMAIL: email,
       FNAME: form.FNAME.value, LNAME: form.LNAME.value,
@@ -306,58 +304,18 @@
     }).then(function (r) {
       return r.json().then(function (d) { return { status: r.status, d: d }; });
     }).then(function (x) {
-      if (x.status >= 500) { viaJsonp(email); return; }
+      if (x.status >= 500 || x.d.fallback) { toHosted(); return; }
       done(x.d.ok, x.d.confirm, x.d.already, x.d.msg);
-    }).catch(function () { viaJsonp(email); });
+    }).catch(function () { toHosted(); });
   });
 
-  // Fallback: Mailchimp JSONP straight from the browser.
-  function viaJsonp(email) {
-    var cb = 'mcCb' + Date.now();
-    var params = new URLSearchParams(new FormData(form));
-    params.set('EMAIL', email);
-    params.set('c', cb);
-    var url = form.action.replace('/subscribe/post?', '/subscribe/post-json?') + '&' + params.toString();
-
-    var script = document.createElement('script');
-    var timer = setTimeout(function () {
-      cleanup();
-      btn.disabled = false;
-      say('Something went wrong. Please try again in a moment.', false);
-    }, 12000);
-
-    function cleanup() {
-      clearTimeout(timer);
-      try { delete window[cb]; } catch (x) { window[cb] = undefined; }
-      if (script.parentNode) script.parentNode.removeChild(script);
-    }
-
-    window[cb] = function (data) {
-      cleanup();
-      btn.disabled = false;
-      if (data && data.result === 'success') {
-        form.reset();
-        var m = clean(data.msg);
-        say(/confirm/i.test(m)
-          ? 'Almost there. Check your inbox and confirm your email.'
-          : "You're in. Notes from APEX will reach you when we next write.", true);
-      } else {
-        var err = clean(data && data.msg);
-        if (/already subscribed/i.test(err)) {
-          say("You're already on the list. Thank you.", true);
-        } else {
-          say(err || 'Something went wrong. Please try again.', false);
-        }
-      }
-    };
-
-    script.onerror = function () {
-      cleanup();
-      btn.disabled = false;
-      say('Could not reach the server. Please try again.', false);
-    };
-    script.src = url;
-    document.body.appendChild(script);
+  // Fallback: Mailchimp's hosted signup page. The next click posts the form
+  // natively (target=_blank), so the new tab opens from a real user click.
+  function toHosted() {
+    native = true;
+    btn.disabled = false;
+    btn.innerHTML = 'Continue on Mailchimp &rarr;';
+    say('One more step: click the button to finish signing up on Mailchimp.', true);
   }
 })();
 </script>

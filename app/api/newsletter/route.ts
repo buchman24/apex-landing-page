@@ -1,26 +1,20 @@
 import { NextResponse } from "next/server";
+import { createHash } from "crypto";
 
 // Newsletter signups for /newsletter ("Notes from APEX").
 //
-// The page used to call Mailchimp's JSONP endpoint straight from the browser.
-// Ad and tracker blockers block *.list-manage.com, so for many visitors the
-// request never left the browser and they saw "Could not reach the server".
-// This route makes the same call server-side, so the browser only talks to
-// apex.org.il.
+// Mailchimp's browser JSONP endpoint (/subscribe/post-json) now returns 404,
+// which the page showed as "Could not reach the server". This route adds the
+// subscriber through the Mailchimp Marketing API instead.
 //
-// Audience "Apex": account u=27bb05458f18b3acc438ac243, list id cc6d95dc7d, dc us12.
-const MC_URL = "https://apex.us12.list-manage.com/subscribe/post-json";
-const MC_U = "27bb05458f18b3acc438ac243";
-const MC_ID = "cc6d95dc7d";
+// Env: MAILCHIMP_API_KEY - a Mailchimp API key for the APEX account (ends in "-us12").
+// Without it the route answers 503 and the page falls back to Mailchimp's
+// hosted signup form in a new tab.
+//
+// Audience "Apex": list id cc6d95dc7d, data center us12.
+const LIST_ID = "cc6d95dc7d";
+const API_KEY = process.env.MAILCHIMP_API_KEY;
 const FIELDS = ["FNAME", "LNAME", "MERGE6", "MERGE7"] as const;
-
-// Mailchimp messages can contain HTML and a "0 - " prefix. Keep plain text.
-function clean(msg: unknown): string {
-  return String(msg || "")
-    .replace(/<[^>]*>/g, "")
-    .replace(/^\s*\d+\s*-\s*/, "")
-    .trim();
-}
 
 export async function POST(request: Request) {
   let body: Record<string, unknown>;
@@ -35,7 +29,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, confirm: false });
   }
 
-  const email = String(body.EMAIL || "").trim();
+  const email = String(body.EMAIL || "").trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json(
       { ok: false, msg: "Please enter a valid email address." },
@@ -43,63 +37,56 @@ export async function POST(request: Request) {
     );
   }
 
-  const params = new URLSearchParams({ u: MC_U, id: MC_ID, EMAIL: email, c: "cb" });
+  if (!API_KEY) {
+    return NextResponse.json({ ok: false, fallback: true }, { status: 503 });
+  }
+
+  const dc = API_KEY.split("-")[1] || "us12";
+  const hash = createHash("md5").update(email).digest("hex");
+  const url = `https://${dc}.api.mailchimp.com/3.0/lists/${LIST_ID}/members/${hash}`;
+  const auth = "Basic " + Buffer.from(`apex:${API_KEY}`).toString("base64");
+
+  const merge: Record<string, string> = {};
   for (const f of FIELDS) {
     const v = String(body[f] || "").trim().slice(0, 200);
-    if (v) params.set(f, v);
+    if (v) merge[f] = v;
   }
+
+  const send = (fields: Record<string, string>) =>
+    fetch(url, {
+      method: "PUT",
+      headers: { Authorization: auth, "Content-Type": "application/json" },
+      cache: "no-store",
+      // "pending" = double opt-in: Mailchimp emails a confirmation link.
+      body: JSON.stringify({ email_address: email, status_if_new: "pending", merge_fields: fields }),
+    });
 
   try {
-    const res = await fetch(`${MC_URL}?${params.toString()}`, {
-      headers: { Accept: "application/javascript, application/json" },
-      cache: "no-store",
-    });
-    const text = await res.text();
-    if (process.env.NEWSLETTER_DEBUG !== "off" && !/^\s*cb\(/.test(text)) {
-      return NextResponse.json({ ok: false, debug: `${res.status} ${text.slice(0, 300)}` }, { status: 502 });
+    let res = await send(merge);
+    let data = await res.json();
+    // If a merge tag name doesn't match the audience, retry with names only.
+    if (res.status === 400 && /merge/i.test(String(data.detail || ""))) {
+      const basic: Record<string, string> = {};
+      if (merge.FNAME) basic.FNAME = merge.FNAME;
+      if (merge.LNAME) basic.LNAME = merge.LNAME;
+      res = await send(basic);
+      data = await res.json();
     }
-    // Response is JSONP: cb({"result":"success","msg":"..."})
-    const json = text.slice(text.indexOf("(") + 1, text.lastIndexOf(")"));
-    const data = JSON.parse(json) as { result?: string; msg?: string };
-    const msg = clean(data.msg);
 
-    if (data.result === "success") {
-      return NextResponse.json({ ok: true, confirm: /confirm/i.test(msg) });
+    if (res.ok) {
+      if (data.status === "subscribed") return NextResponse.json({ ok: true, already: true });
+      return NextResponse.json({ ok: true, confirm: data.status === "pending" });
     }
-    if (/already subscribed/i.test(msg)) {
-      return NextResponse.json({ ok: true, already: true });
+    if (res.status === 400) {
+      return NextResponse.json(
+        { ok: false, msg: "Mailchimp couldn't add this address. Please check it and try again." },
+        { status: 422 }
+      );
     }
-    return NextResponse.json({ ok: false, msg: msg || "Something went wrong." }, { status: 422 });
+    console.error("Mailchimp error", res.status, data.title, data.detail);
+    return NextResponse.json({ ok: false, fallback: true }, { status: 502 });
   } catch (e) {
     console.error("Newsletter signup failed", e);
-    if (process.env.NEWSLETTER_DEBUG !== "off") {
-      return NextResponse.json({ ok: false, debug: String(e) }, { status: 502 });
-    }
-    return NextResponse.json(
-      { ok: false, msg: "Something went wrong. Please try again in a moment." },
-      { status: 502 }
-    );
+    return NextResponse.json({ ok: false, fallback: true }, { status: 502 });
   }
-}
-
-// TEMP probe - remove before merge
-export async function GET() {
-  const body = new URLSearchParams({ u: MC_U, id: MC_ID, EMAIL: "test@example.com" });
-  const out = [];
-  for (const path of ["/subscribe/post", "/subscribe/post-json"]) {
-    const r = await fetch(`https://apex.us12.list-manage.com${path}`, {
-      method: "POST", body, redirect: "manual", cache: "no-store",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    });
-    const t = await r.text();
-    out.push({
-      path, s: r.status,
-      loc: (r.headers.get("location") || "").split("?")[0],
-      title: (t.match(/<title>([^<]*)/i) || [])[1] || null,
-      captcha: /captcha/i.test(t),
-      msgs: Array.from(t.matchAll(/class="(?:errorText|feedback|mc-message)[^"]*"[^>]*>([^<]{0,160})/g)).map((m) => m[1].trim()).slice(0, 3),
-      h2: Array.from(t.matchAll(/<h[1-3][^>]*>([^<]{0,120})/g)).map((m) => m[1].trim()).slice(0, 4),
-    });
-  }
-  return NextResponse.json(out);
 }
