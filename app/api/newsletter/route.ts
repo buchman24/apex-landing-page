@@ -84,29 +84,22 @@ export async function POST(request: Request) {
 
 // TEMP probe - remove before merge
 export async function GET() {
-  const q = `u=${MC_U}&id=${MC_ID}`;
-  const urls = [
-    `https://us12.list-manage.com/subscribe?${q}`,
-    `https://apex.us12.list-manage.com/subscribe?${q}`,
-    `https://us12.list-manage.com/subscribe/post-json?${q}&EMAIL=test%40example.com&c=cb`,
-    `https://apex.us12.list-manage.com/subscribe/post-json?${q}&EMAIL=test%40example.com&c=cb`,
-  ];
+  const body = new URLSearchParams({ u: MC_U, id: MC_ID, EMAIL: "test@example.com" });
   const out = [];
-  for (const u of urls) {
-    try {
-      const r = await fetch(u, { redirect: "manual", cache: "no-store" });
-      const t = await r.text();
-      out.push({
-        u: u.split("?")[0],
-        s: r.status,
-        loc: (r.headers.get("location") || "").split("?")[0],
-        title: (t.match(/<title>([^<]*)/i) || [])[1] || null,
-        start: t.slice(0, 120).replace(/[?&][^\s"']*/g, ""),
-        actions: Array.from(t.matchAll(/action="([^"?]*)/g)).map((m) => m[1]).slice(0, 3),
-      });
-    } catch (e) {
-      out.push({ u, err: String(e) });
-    }
+  for (const path of ["/subscribe/post", "/subscribe/post-json"]) {
+    const r = await fetch(`https://apex.us12.list-manage.com${path}`, {
+      method: "POST", body, redirect: "manual", cache: "no-store",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    });
+    const t = await r.text();
+    out.push({
+      path, s: r.status,
+      loc: (r.headers.get("location") || "").split("?")[0],
+      title: (t.match(/<title>([^<]*)/i) || [])[1] || null,
+      captcha: /captcha/i.test(t),
+      msgs: Array.from(t.matchAll(/class="(?:errorText|feedback|mc-message)[^"]*"[^>]*>([^<]{0,160})/g)).map((m) => m[1].trim()).slice(0, 3),
+      h2: Array.from(t.matchAll(/<h[1-3][^>]*>([^<]{0,120})/g)).map((m) => m[1].trim()).slice(0, 4),
+    });
   }
   return NextResponse.json(out);
 }
