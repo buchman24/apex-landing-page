@@ -190,7 +190,8 @@
   <!--
     Mailchimp embedded-form POST. Audience "Apex" (list id cc6d95dc7d), account u=27bb05458f18b3acc438ac243, data center us12.
     Same audience that received "Notes from APEX 0.1" on 2.12.2026.
-    With JS: submits via Mailchimp's JSONP endpoint (post-json) and shows the result inline.
+    With JS: submits via /api/newsletter (server-side call to Mailchimp) and shows the result inline.
+    If that route fails, falls back to Mailchimp's JSONP endpoint (post-json) from the browser.
     Without JS: posts to Mailchimp and opens its hosted confirmation page in a new tab.
   -->
   <form id="mc-form"
@@ -270,19 +271,53 @@
     return (doc.body.textContent || '').replace(/^\s*\d+\s*-\s*/, '').trim();
   }
 
+  function done(ok, confirm, already, msg) {
+    btn.disabled = false;
+    if (ok) {
+      form.reset();
+      if (already) say("You're already on the list. Thank you.", true);
+      else say(confirm
+        ? 'Almost there. Check your inbox and confirm your email.'
+        : "You're in. Notes from APEX will reach you when we next write.", true);
+    } else {
+      say(msg || 'Something went wrong. Please try again.', false);
+    }
+  }
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var email = form.EMAIL.value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say('Please enter a valid email address.', false); return; }
 
+    btn.disabled = true;
+    say('Sending...', true);
+
+    // Main path: our own server route (not blocked by ad blockers).
+    var payload = {
+      EMAIL: email,
+      FNAME: form.FNAME.value, LNAME: form.LNAME.value,
+      MERGE6: form.MERGE6.value, MERGE7: form.MERGE7.value,
+      hp: form.querySelector('.hp input').value
+    };
+    fetch('/api/newsletter', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(function (r) {
+      return r.json().then(function (d) { return { status: r.status, d: d }; });
+    }).then(function (x) {
+      if (x.status >= 500) { viaJsonp(email); return; }
+      done(x.d.ok, x.d.confirm, x.d.already, x.d.msg);
+    }).catch(function () { viaJsonp(email); });
+  });
+
+  // Fallback: Mailchimp JSONP straight from the browser.
+  function viaJsonp(email) {
     var cb = 'mcCb' + Date.now();
     var params = new URLSearchParams(new FormData(form));
     params.set('EMAIL', email);
     params.set('c', cb);
     var url = form.action.replace('/subscribe/post?', '/subscribe/post-json?') + '&' + params.toString();
-
-    btn.disabled = true;
-    say('Sending...', true);
 
     var script = document.createElement('script');
     var timer = setTimeout(function () {
@@ -323,7 +358,7 @@
     };
     script.src = url;
     document.body.appendChild(script);
-  });
+  }
 })();
 </script>
 </body>
