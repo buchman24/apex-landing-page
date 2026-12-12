@@ -190,8 +190,8 @@
   <!--
     Mailchimp embedded-form POST. Audience "Apex" (list id cc6d95dc7d), account u=27bb05458f18b3acc438ac243, data center us12.
     Same audience that received "Notes from APEX 0.1" on 2.12.2026.
-    With JS: submits via Mailchimp's JSONP endpoint (post-json) and shows the result inline.
-    Without JS: posts to Mailchimp and opens its hosted confirmation page in a new tab.
+    Posts to Mailchimp and opens its hosted confirmation page in a new tab.
+    (The JSONP endpoint, post-json, returns 404 for this audience, so it is not used.)
   -->
   <form id="mc-form"
         action="https://apex.us12.list-manage.com/subscribe/post?u=27bb05458f18b3acc438ac243&amp;id=cc6d95dc7d"
@@ -256,7 +256,6 @@
 <script>
 (function () {
   var form = document.getElementById('mc-form');
-  var btn = document.getElementById('mc-submit');
   var status = document.getElementById('mc-status');
 
   function say(text, ok) {
@@ -264,65 +263,18 @@
     status.className = 'status ' + (ok ? 'ok' : 'err');
   }
 
-  // Mailchimp messages can contain HTML. Parse inertly and keep only the text.
-  function clean(msg) {
-    var doc = new DOMParser().parseFromString(String(msg || ''), 'text/html');
-    return (doc.body.textContent || '').replace(/^\s*\d+\s*-\s*/, '').trim();
-  }
-
+  // Mailchimp's JSONP endpoint (/subscribe/post-json) returns 404 for this audience,
+  // so the form posts natively to /subscribe/post and Mailchimp's own page (new tab)
+  // confirms the signup or reports an error.
   form.addEventListener('submit', function (e) {
-    e.preventDefault();
     var email = form.EMAIL.value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say('Please enter a valid email address.', false); return; }
-
-    var cb = 'mcCb' + Date.now();
-    var params = new URLSearchParams(new FormData(form));
-    params.set('EMAIL', email);
-    params.set('c', cb);
-    var url = form.action.replace('/subscribe/post?', '/subscribe/post-json?') + '&' + params.toString();
-
-    btn.disabled = true;
-    say('Sending...', true);
-
-    var script = document.createElement('script');
-    var timer = setTimeout(function () {
-      cleanup();
-      btn.disabled = false;
-      say('Something went wrong. Please try again in a moment.', false);
-    }, 12000);
-
-    function cleanup() {
-      clearTimeout(timer);
-      try { delete window[cb]; } catch (x) { window[cb] = undefined; }
-      if (script.parentNode) script.parentNode.removeChild(script);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      e.preventDefault();
+      say('Please enter a valid email address.', false);
+      return;
     }
-
-    window[cb] = function (data) {
-      cleanup();
-      btn.disabled = false;
-      if (data && data.result === 'success') {
-        form.reset();
-        var m = clean(data.msg);
-        say(/confirm/i.test(m)
-          ? 'Almost there. Check your inbox and confirm your email.'
-          : "You're in. Notes from APEX will reach you when we next write.", true);
-      } else {
-        var err = clean(data && data.msg);
-        if (/already subscribed/i.test(err)) {
-          say("You're already on the list. Thank you.", true);
-        } else {
-          say(err || 'Something went wrong. Please try again.', false);
-        }
-      }
-    };
-
-    script.onerror = function () {
-      cleanup();
-      btn.disabled = false;
-      say('Could not reach the server. Please try again.', false);
-    };
-    script.src = url;
-    document.body.appendChild(script);
+    form.EMAIL.value = email;
+    say('Almost there. Finish signing up in the tab that just opened.', true);
   });
 })();
 </script>
