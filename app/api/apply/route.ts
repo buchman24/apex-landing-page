@@ -44,7 +44,10 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
-    const trackName = track === "Founders" ? "Founders" : "Architects";
+    // "Residency" is what the new home page calls the founder residency; the
+    // older /apply form still sends "Founders".
+    const trackName =
+      track === "Residency" ? "Residency" : track === "Founders" ? "Founders" : "Architects";
 
     if (!APPS_SCRIPT_URL) {
       console.error("Missing GOOGLE_APPS_SCRIPT_URL env var");
