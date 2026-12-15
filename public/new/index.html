@@ -115,7 +115,7 @@ svg.apx-climb .pk-ring{animation:apx-pkr 9s ease-out 2.6s infinite both}
 <summary class="mono" style="font-size:13px; color:#A1A1A1; min-height:32px; display:flex; align-items:center; justify-content:space-between">how we help<svg class="chev" aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#A1A1A1" stroke-width="1.5"><polyline points="2,4 6,8 10,4"></polyline></svg></summary>
 <ol class="mono" style="margin:8px 0 0; padding:0; list-style:none; font-size:13px; color:#A1A1A1"><li style="padding:10px 0; border-top:1px solid #1F1F1F; display:flex; gap:12px"><span style="color:#4E7CE0">→</span><span>A safe space to build, and to stay in stealth</span></li><li style="padding:10px 0; border-top:1px solid #1F1F1F; display:flex; gap:12px"><span style="color:#4E7CE0">→</span><span>Mapping the problems worth going after</span></li><li style="padding:10px 0; border-top:1px solid #1F1F1F; display:flex; gap:12px"><span style="color:#4E7CE0">→</span><span>Access to our researcher network</span></li><li style="padding:10px 0; border-top:1px solid #1F1F1F; display:flex; gap:12px"><span style="color:#4E7CE0">→</span><span>Intros across the industry, from neoclouds to the big labs</span></li></ol>
 </details>
-<div style="margin-top:auto; padding-top:4px"><a href="/apply" data-apply="Founders" class="mono" style="display:inline-flex; align-items:center; min-height:44px; box-sizing:border-box; font-size:14px; padding:0 18px; background:#EDEDED; color:#000; border-radius:6px">Apply to residency →</a></div>
+<div style="margin-top:auto; padding-top:4px"><a href="/apply" data-apply="Residency" class="mono" style="display:inline-flex; align-items:center; min-height:44px; box-sizing:border-box; font-size:14px; padding:0 18px; background:#EDEDED; color:#000; border-radius:6px">Apply to residency →</a></div>
 </article>
 <article style="border:1px solid #262626; border-radius:8px; padding:28px; display:flex; flex-direction:column; gap:16px">
 <svg aria-hidden="true" width="32" height="32" viewBox="0 0 56 56" fill="none" stroke="#EDEDED" stroke-width="2"><circle cx="28" cy="28" r="20"></circle><circle cx="28" cy="28" r="10"></circle><circle cx="28" cy="28" r="3" fill="#4E7CE0" stroke="#4E7CE0"></circle></svg>
@@ -175,7 +175,7 @@ svg.apx-climb .pk-ring{animation:apx-pkr 9s ease-out 2.6s infinite both}
 
 <section id="apply" style="margin:88px 0 0; padding:40px 0; border-top:1px solid #262626; display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:space-between">
 <div style="display:flex; flex-direction:column; gap:8px"><h2 style="margin:0; font-size:clamp(28px, 3vw, 36px); letter-spacing:-0.03em; font-weight:500; color:#EDEDED">Ship your next thing at <a href="/the-shack" style="text-decoration:underline; text-decoration-color:#444; text-underline-offset:6px">the Shack</a>.</h2></div>
-<a href="/apply" data-apply="Founders" class="mono" style="font-size:14px; padding:12px 18px; background:#EDEDED; color:#000; border-radius:6px">Apply to residency →</a>
+<a href="/apply" data-apply="Residency" class="mono" style="font-size:14px; padding:12px 18px; background:#EDEDED; color:#000; border-radius:6px">Apply to residency →</a>
 </section>
 
 <section id="stay" style="padding:40px 0; border-top:1px solid #262626; display:flex; flex-wrap:wrap; gap:40px; justify-content:space-between; align-items:flex-end">
@@ -235,8 +235,9 @@ dialog.apx-dlg::backdrop{background:rgba(0,0,0,.72); backdrop-filter:blur(2px)}
 <div class="row"><label for="ap-linkedin">LinkedIn profile *</label><input id="ap-linkedin" name="linkedin" type="url" placeholder="https://www.linkedin.com/in/…" required></div>
 <div class="row"><label for="ap-phone">Phone *</label><input id="ap-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="05X-XXXXXXX or +972" required></div>
 <div class="row"><label for="ap-military">Military track / unit</label><input id="ap-military" name="militaryTrack" placeholder="e.g. 8200, Talpiot, Mamram…"></div>
-<div class="row"><label for="ap-track">Which track are you interested in? *</label><select id="ap-track" name="track" required><option value="Architects">Architect</option><option value="Founders">Founder</option></select></div>
-<div class="row"><label for="ap-why">Why do you want to do this track?</label><textarea id="ap-why" name="why" rows="4"></textarea></div>
+<div class="row"><label for="ap-track">What are you applying for? *</label><select id="ap-track" name="track" required><option value="Architects">Architect</option><option value="Residency">Residency</option></select></div>
+<div class="row"><label for="ap-why">Why do you want to join?</label><textarea id="ap-why" name="why" rows="4"></textarea></div>
+<label for="ap-nl" style="display:flex; align-items:flex-start; gap:10px; font-size:14px; line-height:1.5; color:#A1A1A1; cursor:pointer"><input id="ap-nl" name="newsletter" type="checkbox" checked style="width:18px; height:18px; min-height:0; margin:2px 0 0; padding:0; flex:none; accent-color:#4E7CE0"><span>Also sign me up for the APEX newsletter</span></label>
 <p class="msg err" id="apply-err" role="alert"></p>
 <button type="submit" class="go" id="apply-go">Submit application →</button>
 </form>
@@ -280,6 +281,40 @@ dialog.apx-dlg::backdrop{background:rgba(0,0,0,.72); backdrop-filter:blur(2px)}
     dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
   }
 
+  // Adds the applicant to the APEX Mailchimp audience in the background: the same
+  // form post as the newsletter box, sent into a hidden frame instead of a new tab.
+  function subscribeToNewsletter(name, email) {
+    var nlForm = document.getElementById('nl-form');
+    if (!nlForm) return;
+    var frame = document.getElementById('nl-bg-frame');
+    if (!frame) {
+      frame = document.createElement('iframe');
+      frame.id = frame.name = 'nl-bg-frame';
+      frame.title = 'Newsletter signup';
+      frame.setAttribute('aria-hidden', 'true');
+      frame.tabIndex = -1;
+      frame.style.display = 'none';
+      document.body.appendChild(frame);
+    }
+    var parts = name.split(/\s+/);
+    var f = document.createElement('form');
+    f.action = nlForm.action;
+    f.method = 'post';
+    f.target = 'nl-bg-frame';
+    f.style.display = 'none';
+    var hp = nlForm.querySelector('input[name^="b_"]');
+    var fields = { EMAIL: email, FNAME: parts[0] || '', LNAME: parts.slice(1).join(' ') };
+    if (hp) fields[hp.name] = '';
+    Object.keys(fields).forEach(function (k) {
+      var i = document.createElement('input');
+      i.type = 'hidden'; i.name = k; i.value = fields[k];
+      f.appendChild(i);
+    });
+    document.body.appendChild(f);
+    f.submit();
+    f.remove();
+  }
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var d = {
@@ -291,6 +326,7 @@ dialog.apx-dlg::backdrop{background:rgba(0,0,0,.72); backdrop-filter:blur(2px)}
       track: form.track.value,
       why: form.why.value.trim()
     };
+    var wantsNewsletter = form.newsletter.checked;
     var phone = d.phone.replace(/[\s\-()]/g, '');
     if (!d.name || !d.email || !d.linkedin || !d.phone) { err.textContent = 'Please fill in name, email, LinkedIn profile and phone.'; return; }
     if (!EMAIL.test(d.email)) { err.textContent = 'Please enter a valid email address.'; return; }
@@ -307,7 +343,8 @@ dialog.apx-dlg::backdrop{background:rgba(0,0,0,.72); backdrop-filter:blur(2px)}
       return res.json().catch(function () { return {}; }).then(function (data) {
         if (!res.ok) { err.textContent = data.error || 'Something went wrong. Please try again.'; return; }
         document.getElementById('apply-done-text').textContent =
-          'Thanks for applying to the ' + (d.track === 'Founders' ? 'Founder' : 'Architect') + ' track. The APEX team will be in touch.';
+          'Thanks for applying to the ' + (d.track === 'Residency' ? 'residency' : 'Architect track') + '. The APEX team will be in touch.';
+        if (wantsNewsletter) subscribeToNewsletter(d.name, d.email);
         form.hidden = true;
         done.hidden = false;
         done.style.display = 'flex';
