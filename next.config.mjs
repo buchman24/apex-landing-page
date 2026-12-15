@@ -16,6 +16,23 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
+  // The home page is the static design in public/new/index.html. The previous
+  // site (app/page.tsx, /tracks, /community) is still in the repo but no longer
+  // reachable; it is also tagged in git as old-site-2026-12-15. To bring a page
+  // back, remove its entry below.
+  async rewrites() {
+    return {
+      beforeFiles: [{ source: '/', destination: '/new/index.html' }],
+    }
+  },
+  async redirects() {
+    return [
+      { source: '/new', destination: '/', permanent: false },
+      { source: '/tracks', destination: '/', permanent: false },
+      { source: '/community', destination: '/', permanent: false },
+      { source: '/community/:path*', destination: '/', permanent: false },
+    ]
+  },
   experimental: {
     webpackBuildWorker: true,
     parallelServerBuildTraces: true,
