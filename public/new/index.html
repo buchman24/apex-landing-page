@@ -22,10 +22,12 @@ body{margin:0;background:#000}
 a{color:#EDEDED;text-decoration:none}a:hover{color:#FFFFFF}
 .mono{font-family:'Geist Mono',monospace}
 .spk::-webkit-scrollbar{display:none}
-img.apx-hero{filter:grayscale(1);transition:filter .7s ease}
+.apx-house .apx-lit{opacity:0;transition:opacity .8s ease}
+.apx-house.lit .apx-lit{opacity:1}
+@media (hover:hover){.apx-house:hover .apx-lit{opacity:1}}
 img.apx-spk{filter:grayscale(1);transition:filter .4s ease;cursor:pointer}
-img.apx-hero.in-color,img.apx-spk.in-color{filter:grayscale(0)}
-@media (hover:hover){img.apx-hero:hover,img.apx-spk:hover{filter:grayscale(0)}}
+img.apx-spk.in-color{filter:grayscale(0)}
+@media (hover:hover){img.apx-spk:hover{filter:grayscale(0)}}
 details summary{list-style:none;cursor:pointer}
 details summary::-webkit-details-marker{display:none}
 details .chev{transition:transform .2s}
@@ -71,7 +73,7 @@ svg.apx-climb .pk-ring{animation:apx-pkr 9s ease-out 2.6s infinite both}
 <p style="margin:0; font-size:20px; line-height:1.6">Space to work, people to learn from, compute to ship.</p>
 <a href="#tracks" class="mono" style="font-size:14px; color:#A1A1A1">Tracks ↓</a>
 </div>
-<figure style="margin:0; display:flex; flex-direction:column; gap:12px"><img class="apx-hero" src="/apex-home/img/shack-hero.jpg" alt="The APEX Shack at sunset, turning to color on hover" style="width:100%; aspect-ratio:21 / 8; object-fit:cover; object-position:center 60%; border-radius:8px; border:1px solid #262626"><figcaption class="mono" style="font-size:13px; color:#888"><a href="/the-shack" style="color:inherit; text-decoration:underline; text-decoration-color:#444; text-underline-offset:4px">The Shack</a>, stewarded by APEX &amp; VX · HaTachana, Tel Aviv · 120 alumni</figcaption></figure>
+<figure style="margin:0; display:flex; flex-direction:column; gap:12px"><div class="apx-house" style="position:relative; width:100%; aspect-ratio:21 / 9; border-radius:8px; overflow:hidden; cursor:pointer"><img src="/apex-home/img/shack-lights-off.jpg" alt="Line drawing of the APEX Shack at night; hover to turn on the lights" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 49%"><img class="apx-lit" src="/apex-home/img/shack-lights-on.jpg" alt="" aria-hidden="true" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 49%"></div><figcaption class="mono" style="font-size:13px; color:#888"><a href="/the-shack" style="color:inherit; text-decoration:underline; text-decoration-color:#444; text-underline-offset:4px">The Shack</a>, stewarded by APEX &amp; VX · HaTachana, Tel Aviv · 120 alumni</figcaption></figure>
 </section>
 
 <section id="selection" style="padding:88px 0 0; display:flex; flex-wrap:wrap; gap:56px">
@@ -250,9 +252,12 @@ dialog.apx-dlg::backdrop{background:rgba(0,0,0,.72); backdrop-filter:blur(2px)}
   var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   // ---- photos turn to colour on hover (CSS); on touch screens a tap toggles it
-  document.querySelectorAll('img.apx-hero, img.apx-spk').forEach(function (img) {
+  document.querySelectorAll('img.apx-spk').forEach(function (img) {
     img.addEventListener('click', function () { img.classList.toggle('in-color'); });
   });
+  // the Shack drawing: hover turns the lights on (CSS); a tap toggles them
+  var house = document.querySelector('.apx-house');
+  if (house) house.addEventListener('click', function () { house.classList.toggle('lit'); });
 
   // ---- application form
   var dlg = document.getElementById('apply-dlg');
