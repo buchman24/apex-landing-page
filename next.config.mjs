@@ -22,8 +22,30 @@ const nextConfig = {
   // back, remove its entry below.
   async rewrites() {
     return {
-      beforeFiles: [{ source: '/', destination: '/new/index.html' }],
+      beforeFiles: [
+        // The -1 Playbook founders' dinner page (public/minus-one), at
+        // minus-one.apex.org.il and at /minus-one on the main site.
+        {
+          source: '/',
+          has: [{ type: 'host', value: 'minus-one.apex.org.il' }],
+          destination: '/minus-one/index.html',
+        },
+        { source: '/minus-one', destination: '/minus-one/index.html' },
+        { source: '/', destination: '/new/index.html' },
+      ],
     }
+  },
+  async headers() {
+    const noindex = [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }]
+    return [
+      { source: '/minus-one', headers: noindex },
+      { source: '/minus-one/:path*', headers: noindex },
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'minus-one.apex.org.il' }],
+        headers: noindex,
+      },
+    ]
   },
   async redirects() {
     return [
